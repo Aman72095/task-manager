@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      transition: 0.5s;
+    }
+
+    .container {
+      width: 350px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #00c9a7;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #00a88a;
+    }
+
+    /* popup */
+    .popup {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #00c9a7;
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      transform: translateX(300px);
+      transition: 0.5s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .popup.show {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Login</h2>
+
+  <input id="email" placeholder="Enter Email">
+  <input id="password" type="password" placeholder="Enter Password">
+
+  <button onclick="login()">Login</button>
+</div>
+
+<div id="popup" class="popup">✅ Login Successful</div>
+
+<script>
+// 🌈 dynamic background
+const gradients = [
+  "linear-gradient(135deg, #667eea, #764ba2)",
+  "linear-gradient(135deg, #ff9a9e, #fad0c4)",
+  "linear-gradient(135deg, #a1c4fd, #c2e9fb)",
+  "linear-gradient(135deg, #fbc2eb, #a6c1ee)"
+];
+
+setInterval(()=>{
+  document.body.style.background =
+    gradients[Math.floor(Math.random()*gradients.length)];
+}, 3000);
+
+async function login(){
+  const res = await fetch("http://localhost:5000/api/auth/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    })
+  });
+
+  const data = await res.json();
+
+  if(data.token){
+    localStorage.setItem("token", data.token);
+
+    const pop = document.getElementById("popup");
+    pop.classList.add("show");
+
+    setTimeout(()=>{
+      window.location.href = "task.html";
+    }, 1500);
+  } else {
+    alert("Login Failed ❌");
+  }
+}
+</script>
+
+</body>
+</html>

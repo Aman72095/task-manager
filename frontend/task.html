@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      transition: 0.5s;
+    }
+
+    .container {
+      width: 350px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.3s;
+    }
+
+    .create-btn {
+      background: #00c9a7;
+      color: white;
+    }
+
+    .create-btn:hover {
+      background: #00a88a;
+    }
+
+    .logout {
+      background: #ff4d4d;
+      color: white;
+    }
+
+    .logout:hover {
+      background: #cc0000;
+    }
+
+    /* popup */
+    .popup {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #00c9a7;
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      transform: translateX(300px);
+      transition: 0.5s;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .popup.show {
+      transform: translateX(0);
+    }
+
+    /* confetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: 0;
+      animation: fall 2s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Task Dashboard</h2>
+
+  <input id="title" placeholder="Enter your task">
+
+  <button class="create-btn" onclick="createTask()">Create Task</button>
+
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<div id="popup" class="popup">✅ Task Created Successfully!</div>
+
+<script>
+const token = localStorage.getItem("token");
+
+// 🔐 Protect page
+if(!token){
+  window.location.href = "index.html";
+}
+
+// 🌈 auto background change
+const gradients = [
+  "linear-gradient(135deg, #667eea, #764ba2)",
+  "linear-gradient(135deg, #ff9a9e, #fad0c4)",
+  "linear-gradient(135deg, #a1c4fd, #c2e9fb)",
+  "linear-gradient(135deg, #fbc2eb, #a6c1ee)"
+];
+
+setInterval(()=>{
+  document.body.style.background =
+    gradients[Math.floor(Math.random()*gradients.length)];
+}, 3000);
+
+// 🎉 confetti
+function launchConfetti(){
+  for(let i=0;i<30;i++){
+    const conf = document.createElement("div");
+    conf.className = "confetti";
+    conf.style.left = Math.random()*100 + "vw";
+    conf.style.background =
+      `hsl(${Math.random()*360},100%,50%)`;
+    document.body.appendChild(conf);
+
+    setTimeout(()=>conf.remove(),2000);
+  }
+}
+
+// 🚀 create task
+async function createTask(){
+  await fetch("http://localhost:5000/api/tasks/create",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization": token
+    },
+    body: JSON.stringify({
+      title: document.getElementById("title").value
+    })
+  });
+
+  // popup
+  const pop = document.getElementById("popup");
+  pop.classList.add("show");
+
+  setTimeout(()=>{
+    pop.classList.remove("show");
+  }, 2000);
+
+  // confetti 🎊
+  launchConfetti();
+}
+
+// 🔴 logout
+function logout(){
+  localStorage.removeItem("token");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
